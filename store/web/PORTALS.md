@@ -29,7 +29,7 @@ Controls: arrow keys or A and D to steer, Space for nitro, Down or S to brake, P
 
 ## CrazyGames
 1. Sign up at developer.crazygames.com and submit a new HTML5 game.
-2. Upload the zip and the three `cover-*.png` images. If the form asks for other sizes or a video, follow the form.
+2. Upload `monsoon-moto-crazygames.zip` (it saves progress through their Data Module) and the three `cover-*.png` images. If the form asks for other sizes or a video, follow the form.
 3. It is reviewed, then starts in Basic Launch: no SDK needed, no ads and no income. Doing well there can lead to Full Launch, which needs their SDK and shares ad revenue.
 
 ## Check before using

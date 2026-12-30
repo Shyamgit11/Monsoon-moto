@@ -16,8 +16,10 @@ import { CONFIG } from './config.js';
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 // ---------- saved progress
 const KEY = 'monsoon-moto', save = { best: 0, coins: 0, owned: ['sindoor'], paint: 'sindoor', up: { engine: 0, grip: 0, nitro: 0 }, set: { sound: true, tilt: false, quality: 'auto' } };
-try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); Object.assign(save, s, { up: { ...save.up, ...s.up }, set: { ...save.set, ...s.set } }); } catch { /* storage may be blocked */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* keep playing without it */ } };
+// A game portal can supply its own save storage and play tracking (see portals/crazygames.js).
+const portal = window.gamePortal || null, disk = { get: k => (portal?.storage || localStorage).getItem(k), set: (k, v) => (portal?.storage || localStorage).setItem(k, v) };
+try { const s = JSON.parse(disk.get(KEY) || '{}'); Object.assign(save, s, { up: { ...save.up, ...s.up }, set: { ...save.set, ...s.set } }); } catch { /* storage may be blocked */ }
+const store = () => { try { disk.set(KEY, JSON.stringify(save)); } catch { /* keep playing without it */ } };
 // ---------- quality
 const TIERS = { high: { pr: 2, msaa: 4, refl: .5, shadow: 2048, q: 1, scenery: 1, fx: 1, bloom: 1, prop: .62, sceneryShadow: true }, medium: { pr: 1.5, msaa: 2, refl: .4, shadow: 1024, q: .7, scenery: .75, fx: .7, bloom: .75, prop: .45 }, low: { pr: 1, msaa: 0, refl: .28, shadow: 1024, q: .3, scenery: .5, fx: .45, bloom: .5, prop: .32 } };
 const coarse = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +69,7 @@ async function boot() {
 
   // ---------- interface
   const screens = ['menu', 'garage', 'settings', 'pause', 'over']; let shown = 'menu', kb = false; addEventListener('keydown', () => { kb = true; }, true); addEventListener('pointerdown', () => { kb = false; }, true);
-  const show = n => { shown = n; for (const s of screens) $(s).hidden = s !== n; $('hud').hidden = n !== null; $('touch').hidden = n !== null || !coarse; $('shade').hidden = !n; document.body.classList.toggle('native-banner', ads.kind === 'native' && !ads.broken && (n === 'menu' || n === 'over')); ads.banner(n === 'menu' || n === 'over'); if (n && kb) $(n).querySelector('button')?.focus({ preventScroll: true }); };
+  const show = n => { if ((n === null) !== (shown === null)) portal?.playing?.(n === null); shown = n; for (const s of screens) $(s).hidden = s !== n; $('hud').hidden = n !== null; $('touch').hidden = n !== null || !coarse; $('shade').hidden = !n; document.body.classList.toggle('native-banner', ads.kind === 'native' && !ads.broken && (n === 'menu' || n === 'over')); ads.banner(n === 'menu' || n === 'over'); if (n && kb) $(n).querySelector('button')?.focus({ preventScroll: true }); };
   const fmt = n => Math.round(n).toLocaleString('en-IN'), txt = (id, v) => { const e = $(id); if (e._v !== v) { e._v = v; e.textContent = v; } };
   let toastN = 0; const toast = (t, cls = '') => { if (cls === 'place') $('toasts').replaceChildren(); const e = document.createElement('p'); e.className = cls; e.textContent = t; $('toasts').append(e); if (++toastN && $('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => e.remove(), cls === 'place' ? 2600 : 1300); };
   const wallet = () => { document.querySelectorAll('[data-coins]').forEach(e => { e.textContent = fmt(save.coins); }); txt('best', fmt(save.best)); };
