@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Monsoon Moto</string>
+    <string name="title_activity_main">Monsoon Moto</string>
+    <string name="package_name">com.shyamgit11.monsoonmoto</string>
+    <string name="custom_url_scheme">com.shyamgit11.monsoonmoto</string>
+    <!-- Your AdMob app id. The ad unit ids go in www/js/config.js. -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-2614783050967807~2683286778</string>
+</resources>
