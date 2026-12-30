@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><title>Monsoon Moto</title>
 <meta name="claude:search" content="Monsoon Moto, an endless 3D motorcycle racing game in the browser. Weave a sports bike through traffic, pass close for combos, collect coins, and ride through rainy city, sea causeway, mountain, desert and starlit zones joined by tunnels. Highway-sign styled menus, a garage with paints and upgrades. Similar to traffic rider style endless racers.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="An endless 3D bike racer. Weave through traffic in rain, sun and starlight. Free, in your browser.">
+<meta property="og:title" content="Monsoon Moto"><meta property="og:description" content="An endless 3D bike racer. Weave through traffic in rain, sun and starlight. Free, in your browser."><meta property="og:type" content="website"><meta property="og:url" content="https://shyamgit11.github.io/Monsoon-moto/"><meta property="og:image" content="https://shyamgit11.github.io/Monsoon-moto/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
 <meta name="theme-color" content="#14100e">
 <style>
 @font-face{font-family:Overpass;font-weight:600;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2');font-display:block}
@@ -59,7 +62,7 @@ h1{font-size:clamp(40px,11vh,76px);font-weight:800;line-height:.95;margin:0;lett
   <dl class="stats"><div><dt>Distance</dt><dd id="o-dist">0 km</dd></div><div><dt>Near misses</dt><dd id="o-near">0</dd></div><div><dt>Coins</dt><dd id="o-coins">0</dd></div></dl>
   <div class="sign rows">
     <button type="button" id="again"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V5M7 14l9-9 9 9"/></svg>Ride again</button>
-    <button type="button" id="revive"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6v20l19-10z"/></svg>Keep this run going<span>Watch ad</span></button>
+    <button type="button" id="revive"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6v20l19-10z"/></svg>Keep this run going<span id="revive-n">Watch ad</span></button>
     <button type="button" id="double"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6v20l19-10z"/></svg>Double coins <span><b id="double-n"></b>, watch ad</span></button>
     <button type="button" id="home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 28V16H5M13 7l-8 9 8 9"/></svg>Menu</button>
   </div><p id="adnote" role="status"></p>
@@ -75,7 +78,6 @@ h1{font-size:clamp(40px,11vh,76px);font-weight:800;line-height:.95;margin:0;lett
 #toasts{position:absolute;top:17%;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;width:min(560px,92%)}#toasts p{margin:0;font-weight:800;font-size:clamp(18px,5vh,26px);text-shadow:0 2px 12px #000d;animation:up .9s ease-out both}#toasts .near{color:var(--amber)}#toasts .place{font-size:clamp(30px,9vh,52px);line-height:1.05;text-align:center;animation-duration:.5s}@keyframes up{from{opacity:0;transform:translateY(16px)}25%{opacity:1;transform:none}}
 #hint{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);margin:0;text-align:center;width:min(440px,86%);background:#0d0a08b3;padding:10px 16px;border-radius:10px;font-size:16px}
 #touch{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}#touch button{width:84px;height:84px;border-radius:50%;background:#0d0a0899;border:3px solid var(--ink);text-align:center;font-weight:800;font-size:16px;touch-action:none}#touch #t-nitro{width:98px;height:98px;background:#a14400cc;border-color:var(--amber)}#touch .on{filter:brightness(1.5)}
-#adsample{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#f7f7ef;color:#14100e;text-align:center;padding:24px;z-index:5}#adsample h2,#adsample p{margin:0}#adsample p{max-width:42ch}#adsample button{background:var(--sign);color:var(--ink);font-weight:800;font-size:18px;min-height:48px;padding:8px 28px;border-radius:10px}#adsample [data-count]{font-size:40px;font-weight:800}
 #load{position:fixed;inset:0;z-index:9;background:var(--dark);display:grid;place-content:center;gap:16px;transition:opacity .6s;padding:24px}#load.done{opacity:0;pointer-events:none}#load div{height:8px;width:min(320px,80vw);background:#3a2f28;border-radius:4px;overflow:hidden}#bar{display:block;height:100%;width:2%;background:var(--amber);transition:width .2s}#load p{margin:0;max-width:34ch}
 </style>
 <div id="hud" hidden>
@@ -86,7 +88,6 @@ h1{font-size:clamp(40px,11vh,76px);font-weight:800;line-height:.95;margin:0;lett
   <p id="hint" hidden>Drag left or right to steer, or use the arrow keys. Hold Nitro or Space to boost. Pass close to traffic to refill it.</p>
 </div>
 <div id="touch" hidden><button type="button" id="t-brake">Brake</button><button type="button" id="t-nitro">Nitro</button></div>
-<div id="adsample" hidden role="dialog" aria-label="Sample ad"><h2 data-kind>Rewarded ad</h2><p>This is a stand-in, not a real advert. Real ads appear here once your AdMob or AdSense ids are added.</p><div data-count>3</div><button type="button">Close</button></div>
 <div id="load"><h1>Monsoon Moto</h1><div><i id="bar"></i></div><p id="loadtext" role="status">Loading</p></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module" src="js/main.js"></script>
