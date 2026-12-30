@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Monsoon Moto</title>
+<meta name="claude:search" content="Monsoon Moto, an endless 3D motorcycle racing game in the browser. Weave a sports bike through traffic, pass close for combos, collect coins, and ride through rainy city, sea causeway, mountain, desert and starlit zones joined by tunnels. Highway-sign styled menus, a garage with paints and upgrades. Similar to traffic rider style endless racers.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="An endless 3D bike racer. Weave through traffic in rain, sun and starlight. Free, in your browser.">
+<meta property="og:title" content="Monsoon Moto"><meta property="og:description" content="An endless 3D bike racer. Weave through traffic in rain, sun and starlight. Free, in your browser."><meta property="og:type" content="website"><meta property="og:url" content="https://shyamgit11.github.io/Monsoon-moto/"><meta property="og:image" content="https://shyamgit11.github.io/Monsoon-moto/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<meta name="theme-color" content="#14100e">
+<style>
+@font-face{font-family:Overpass;font-weight:600;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:Overpass;font-weight:800;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2');font-display:block}
+:root{color-scheme:dark;--sign:#0b5a3c;--sign2:#084a31;--ink:#f7f7ef;--amber:#ffb21e;--dark:#14100e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--dark);color:var(--ink);font:600 16px/1.35 Overpass,system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left;padding:0}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}button:disabled{opacity:.55;cursor:default}
+.sign{background:var(--sign);border:3px solid var(--ink);border-radius:14px;box-shadow:0 0 0 5px var(--sign),0 14px 40px #0009}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" aria-label="Motorcycle racing game view"></canvas>
+<div id="shade"></div>
+<style>
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#0d0a08d9 0,#0d0a0880 34%,transparent 62%)}
+.screen{position:fixed;inset:0;padding:max(20px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,3vh,24px);pointer-events:none;overflow-y:auto}
+.native-banner .screen{padding-top:76px}.screen>*{pointer-events:auto;width:min(400px,100%);flex:none}
+h1{font-size:clamp(40px,11vh,76px);font-weight:800;line-height:.95;margin:0;letter-spacing:-.02em;text-shadow:0 3px 24px #000a}h2{font-size:clamp(26px,6vh,36px);font-weight:800;margin:0;line-height:1.05}
+.rows{display:grid;padding:6px 0}.rows button{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;min-height:clamp(46px,11vh,60px);padding:4px 18px;font-size:clamp(18px,4.4vh,23px);font-weight:800}.rows button+button{border-top:2px solid #ffffff38}.rows button:hover:not(:disabled){background:var(--sign2)}.rows svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.rows span{font-size:16px;font-weight:600;color:#e5efe4}
+.coin::before{content:'';display:inline-block;width:.78em;height:.78em;margin-right:.35em;border-radius:50%;background:var(--amber);box-shadow:inset 0 0 0 .14em #b86d00;vertical-align:-.06em}
+@media (max-aspect-ratio:1/1){.screen{justify-content:safe flex-end;align-items:center}.screen h1{text-align:left}#shade{background:linear-gradient(0deg,#0d0a08e6 0,#0d0a0899 42%,transparent 66%)}#menu{justify-content:space-between;padding-top:max(44px,env(safe-area-inset-top))}}
+</style>
+<main id="menu" class="screen">
+  <h1>Monsoon Moto</h1>
+  <nav class="sign rows" aria-label="Main menu">
+    <button type="button" id="ride"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V5M7 14l9-9 9 9"/></svg>Ride<span>Best <b id="best">0</b></span></button>
+    <button type="button" id="togarage"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 28V16H5M13 7l-8 9 8 9"/></svg>Garage<span class="coin" data-coins>0</span></button>
+    <button type="button" id="tosettings"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 28V16h22M19 7l8 9-8 9"/></svg>Settings</button>
+  </nav>
+</main>
+<style>
+#garage>*{width:min(440px,100%)}.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.head span{font-size:20px;font-weight:800}
+#paints{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.paint{display:grid;gap:3px;font-size:13px;line-height:1.15;align-content:start;padding:5px;border-radius:10px;background:#0d0a08a6}.paint i{height:clamp(34px,9vh,52px);border-radius:6px}.paint b{font-weight:800}.paint span{color:#ddd3c6}.paint[aria-pressed=true]{background:var(--sign);box-shadow:0 0 0 2px var(--ink)}
+#upgrades{display:grid}.upgrade{display:grid;grid-template-columns:104px 90px 1fr;align-items:center;gap:12px;min-height:46px;padding:4px 16px;font-size:15px}.upgrade+.upgrade{border-top:2px solid #ffffff38}.upgrade b{font-size:18px;font-weight:800}.upgrade i{height:12px;border-radius:3px;background:linear-gradient(90deg,var(--amber) calc(var(--l)*20%),#063a26 0)}.upgrade:hover:not(:disabled){background:var(--sign2)}.upgrade span{text-align:right}
+.back{min-height:44px;font-size:18px;font-weight:800;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;width:auto!important;align-self:flex-start}
+.field{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:54px;padding:4px 18px;font-size:18px;font-weight:800}.field+.field{border-top:2px solid #ffffff38}.field input{appearance:none;width:54px;height:30px;border-radius:15px;background:#063a26;border:2px solid var(--ink);margin:0;cursor:pointer;position:relative}.field input::after{content:'';position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:var(--ink);transition:transform .15s}.field input:checked{background:var(--amber)}.field input:checked::after{transform:translateX(24px);background:#3a2300}.field select{font:600 16px Overpass,sans-serif;color:var(--ink);background:#063a26;border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:4px 10px}
+.links{display:flex;gap:22px;flex-wrap:wrap;align-items:center}.links a,.links button{color:var(--ink);font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:430px){#paints{grid-template-columns:repeat(3,minmax(0,1fr))}.upgrade{grid-template-columns:92px 64px 1fr;padding:4px 12px;font-size:14px}}
+</style>
+<section id="garage" class="screen" hidden>
+  <div class="head"><h2>Garage</h2><span class="coin" data-coins>0</span></div>
+  <div id="paints"></div><div id="upgrades" class="sign"></div>
+  <button type="button" class="back" data-back>Back to the road</button>
+</section>
+<section id="settings" class="screen" hidden>
+  <h2>Settings</h2>
+  <div class="sign"><label class="field">Sound<input type="checkbox" id="s-sound"></label><label class="field">Steer by tilting<input type="checkbox" id="s-tilt"></label><label class="field">Graphics<select id="s-quality"><option value="auto">Automatic</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label></div>
+  <div class="links"><button type="button" class="back" data-back>Back</button><a id="privacylink" href="privacy.html">Privacy policy</a><button type="button" id="privacyopts" hidden>Ad privacy choices</button></div>
+</section>
+<section id="pause" class="screen" hidden><h2>Paused</h2><div class="sign rows"><button type="button" id="resume"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V5M7 14l9-9 9 9"/></svg>Keep riding</button><button type="button" id="quit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 28V16H5M13 7l-8 9 8 9"/></svg>End this run</button></div></section>
+<style>#o-score{font-size:clamp(44px,13vh,72px);font-weight:800;line-height:1;margin:0;font-variant-numeric:tabular-nums}.stats{display:flex;gap:26px;margin:0}.stats div{display:grid}.stats dt{font-size:14px;color:#ddd3c6}.stats dd{margin:0;font-size:21px;font-weight:800}#over{gap:clamp(8px,2vh,18px)}#over .rows button{min-height:clamp(42px,10vh,56px)}#adnote{margin:0;min-height:1.3em;font-size:15px}</style>
+<section id="over" class="screen" hidden>
+  <h2 id="overtitle">End of the road</h2><p id="o-score">0</p>
+  <dl class="stats"><div><dt>Distance</dt><dd id="o-dist">0 km</dd></div><div><dt>Near misses</dt><dd id="o-near">0</dd></div><div><dt>Coins</dt><dd id="o-coins">0</dd></div></dl>
+  <div class="sign rows">
+    <button type="button" id="again"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V5M7 14l9-9 9 9"/></svg>Ride again</button>
+    <button type="button" id="revive"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6v20l19-10z"/></svg>Keep this run going<span id="revive-n">Watch ad</span></button>
+    <button type="button" id="double"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6v20l19-10z"/></svg>Double coins <span><b id="double-n"></b>, watch ad</span></button>
+    <button type="button" id="home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 28V16H5M13 7l-8 9 8 9"/></svg>Menu</button>
+  </div><p id="adnote" role="status"></p>
+</section>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));font-variant-numeric:tabular-nums}
+.plate{position:absolute;padding:7px 16px 5px;border-width:2px;border-radius:10px;box-shadow:0 0 0 3px var(--sign),0 6px 18px #0007}
+#p-score{top:18px;left:20px;display:flex;align-items:baseline;gap:16px}#score{font-size:clamp(24px,7vh,34px);font-weight:800;line-height:1.1}#runcoins{font-size:18px;font-weight:800}
+#mult{position:absolute;top:80px;left:20px;margin:0;background:var(--amber);color:#2a1700;font-weight:800;font-size:16px;padding:5px 12px 3px;border-radius:7px}
+#pausebtn{position:absolute;top:14px;right:16px;pointer-events:auto;width:48px;height:48px;border-radius:10px;background:#0d0a0899;display:grid;grid-template-columns:7px 7px;gap:7px;justify-content:center;align-items:center}#pausebtn i{height:20px;background:var(--ink);border-radius:2px}
+#p-speed{left:20px;bottom:20px;text-shadow:0 2px 14px #000c;position:absolute}#p-speed p{margin:0;display:flex;align-items:baseline;gap:8px}#speed{font-size:clamp(46px,15vh,78px);font-weight:800;line-height:.9;letter-spacing:-.03em}#p-speed small{font-size:16px}#gearbox{font-size:16px;margin-left:10px}
+#nitro{height:12px;width:min(230px,50vw);margin-top:4px;border-radius:4px;background:#0d0a08b3;overflow:hidden;border:2px solid var(--ink)}#nitrobar{height:100%;background:linear-gradient(90deg,#ff7a1a,var(--amber));transform-origin:left}
+#toasts{position:absolute;top:17%;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;width:min(560px,92%)}#toasts p{margin:0;font-weight:800;font-size:clamp(18px,5vh,26px);text-shadow:0 2px 12px #000d;animation:up .9s ease-out both}#toasts .near{color:var(--amber)}#toasts .place{font-size:clamp(30px,9vh,52px);line-height:1.05;text-align:center;animation-duration:.5s}@keyframes up{from{opacity:0;transform:translateY(16px)}25%{opacity:1;transform:none}}
+#hint{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);margin:0;text-align:center;width:min(440px,86%);background:#0d0a08b3;padding:10px 16px;border-radius:10px;font-size:16px}
+#touch{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}#touch button{width:84px;height:84px;border-radius:50%;background:#0d0a0899;border:3px solid var(--ink);text-align:center;font-weight:800;font-size:16px;touch-action:none}#touch #t-nitro{width:98px;height:98px;background:#a14400cc;border-color:var(--amber)}#touch .on{filter:brightness(1.5)}
+#load{position:fixed;inset:0;z-index:9;background:var(--dark);display:grid;place-content:center;gap:16px;transition:opacity .6s;padding:24px}#load.done{opacity:0;pointer-events:none}#load div{height:8px;width:min(320px,80vw);background:#3a2f28;border-radius:4px;overflow:hidden}#bar{display:block;height:100%;width:2%;background:var(--amber);transition:width .2s}#load p{margin:0;max-width:34ch}
+</style>
+<div id="hud" hidden>
+  <div id="p-score" class="sign plate"><span id="score">0</span><span id="runcoins" class="coin">0</span></div><p id="mult" hidden></p>
+  <button type="button" id="pausebtn" aria-label="Pause"><i></i><i></i></button>
+  <div id="p-speed"><p><span id="speed">0</span><small>km/h</small><span id="gearbox">Gear <span id="gear">1</span></span></p><div id="nitro" role="img" aria-label="Nitro"><div id="nitrobar"></div></div></div>
+  <div id="toasts" aria-live="polite"></div>
+  <p id="hint" hidden>Drag left or right to steer, or use the arrow keys. Hold Nitro or Space to boost. Pass close to traffic to refill it.</p>
+</div>
+<div id="touch" hidden><button type="button" id="t-brake">Brake</button><button type="button" id="t-nitro">Nitro</button></div>
+<div id="load"><h1>Monsoon Moto</h1><div><i id="bar"></i></div><p id="loadtext" role="status">Loading</p></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body></html>
